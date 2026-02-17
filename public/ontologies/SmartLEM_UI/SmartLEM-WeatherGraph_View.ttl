@@ -24,13 +24,15 @@
 #################################################################
 
 # Page Title
-view:PageTitle rdf:type ui:Title ;
+view:PageTitle rdf:type ui:Label ;
+    ui:hasType "title" ;
     ui:hasText "Weather Data Visualization" ;
     ui:hasLevel 1 ;
     ui:order 1 .
 
 # Description paragraph
-view:Description rdf:type ui:Paragraph ;
+view:Description rdf:type ui:Label ;
+    ui:hasType "paragraph" ;
     ui:hasText "This view displays weather data for the selected Energy Community. Enter the Energy Community ID and click 'Load Data' to visualize temperature, wind speed, and cloud cover over time." ;
     ui:order 2 .
 

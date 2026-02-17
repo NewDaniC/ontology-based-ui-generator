@@ -25,7 +25,8 @@
 #    Individuals
 #################################################################
 
-view:PageTitle rdf:type ui:Title ;
+view:PageTitle rdf:type ui:Label ;
+    ui:hasType "title" ;
     ui:hasText "Add Member" ;
     ui:hasLevel 1 ;
     ui:order 1 .

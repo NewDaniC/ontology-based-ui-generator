@@ -11,13 +11,8 @@ const ELEMENT_TYPES = {
     type: UI('Label'),
     properties: {
       text: UI('hasText'),
-    },
-  },
-  Title: {
-    type: UI('Title'),
-    properties: {
-      text: UI('hasText'),
       level: UI('hasLevel'),
+      labelType: UI('hasType'),
     },
   },
   Table: {
@@ -37,12 +32,6 @@ const ELEMENT_TYPES = {
     type: UI('Image'),
     properties: {
       metadata: UI('hasMetadata'),
-    },
-  },
-  Paragraph: {
-    type: UI('Paragraph'),
-    properties: {
-      text: UI('hasText'),
     },
   },
 };

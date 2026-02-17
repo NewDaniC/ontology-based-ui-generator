@@ -1,9 +1,7 @@
 import { Typography, Spin, Alert } from 'antd';
 import LabelComponent from './LabelComponent';
-import TitleComponent from './TitleComponent';
 import TableComponent from './TableComponent';
 import FormComponent from './FormComponent';
-import ParagraphComponent from './ParagraphComponent';
 import GraphComponent from './GraphComponent';
 
 const { Paragraph } = Typography;
@@ -13,14 +11,8 @@ const COMPONENT_MAP = {
   Label: ({ element }) => (
     <LabelComponent
       key={element.element}
-      label={element.element}
       text={element.text}
-    />
-  ),
-  Title: ({ element }) => (
-    <TitleComponent
-      key={element.element}
-      text={element.text}
+      type={element.labelType}
       level={element.level}
     />
   ),
@@ -39,12 +31,6 @@ const COMPONENT_MAP = {
       title={element.title}
       bm={element.bm}
       parameters={apiEndpoints?.parameters}
-    />
-  ),
-  Paragraph: ({ element }) => (
-    <ParagraphComponent
-      key={element.element}
-      text={element.text}
     />
   ),
   Graph: ({ element, apiEndpoints }) => (

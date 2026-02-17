@@ -25,78 +25,91 @@
 #    Clean Component Showcase
 #################################################################
 
-view:MainTitle rdf:type ui:Title ;
+view:MainTitle rdf:type ui:Label ;
+    ui:hasType "title" ;
     ui:hasText "UI Components Showcase" ;
     ui:hasLevel 1 ;
     ui:order 1 .
 
-view:ShowcaseIntroTitle rdf:type ui:Title ;
+view:ShowcaseIntroTitle rdf:type ui:Label ;
+    ui:hasType "title" ;
     ui:hasText "A clean view with one example per component (titles keep all 5 levels)." ;
     ui:hasLevel 4 ;
     ui:order 2 .
 
 #################################################################
-#    Title Component - all 5 levels
+#    Title variants - all 5 levels
 #################################################################
 
-view:TitleSectionHeader rdf:type ui:Title ;
-    ui:hasText "Title Component (5 Levels)" ;
+view:TitleSectionHeader rdf:type ui:Label ;
+    ui:hasType "title" ;
+    ui:hasText "Title Variants (5 Levels)" ;
     ui:hasLevel 2 ;
     ui:order 3 .
 
-view:TitleLevel1Example rdf:type ui:Title ;
+view:TitleLevel1Example rdf:type ui:Label ;
+    ui:hasType "title" ;
     ui:hasText "Level 1 Title" ;
     ui:hasLevel 1 ;
     ui:order 4 .
 
-view:TitleLevel2Example rdf:type ui:Title ;
+view:TitleLevel2Example rdf:type ui:Label ;
+    ui:hasType "title" ;
     ui:hasText "Level 2 Title" ;
     ui:hasLevel 2 ;
     ui:order 5 .
 
-view:TitleLevel3Example rdf:type ui:Title ;
+view:TitleLevel3Example rdf:type ui:Label ;
+    ui:hasType "title" ;
     ui:hasText "Level 3 Title" ;
     ui:hasLevel 3 ;
     ui:order 6 .
 
-view:TitleLevel4Example rdf:type ui:Title ;
+view:TitleLevel4Example rdf:type ui:Label ;
+    ui:hasType "title" ;
     ui:hasText "Level 4 Title" ;
     ui:hasLevel 4 ;
     ui:order 7 .
 
-view:TitleLevel5Example rdf:type ui:Title ;
+view:TitleLevel5Example rdf:type ui:Label ;
+    ui:hasType "title" ;
     ui:hasText "Level 5 Title" ;
     ui:hasLevel 5 ;
     ui:order 8 .
 
 #################################################################
-#    Paragraph Component - one example
+#    Paragraph variant - one example
 #################################################################
 
-view:ParagraphSectionHeader rdf:type ui:Title ;
-    ui:hasText "Paragraph Component" ;
+view:ParagraphSectionHeader rdf:type ui:Label ;
+    ui:hasType "title" ;
+    ui:hasText "Paragraph Variant" ;
     ui:hasLevel 2 ;
     ui:order 9 .
 
-view:ParagraphExample rdf:type ui:Paragraph ;
+view:ParagraphExample rdf:type ui:Label ;
+    ui:hasType "paragraph" ;
     ui:hasText "This single paragraph demonstrates long-form text rendering, spacing, and wrapping behavior in the ontology-based UI." ;
     ui:order 10 .
 
-view:ParagraphExampleLoren rdf:type ui:Paragraph ;
+view:ParagraphExampleLoren rdf:type ui:Label ;
+    ui:hasType "paragraph" ;
     ui:hasText "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque accumsan mollis cursus. Maecenas eu nunc lectus. Suspendisse condimentum eros sed ligula hendrerit cursus. Maecenas congue id sapien commodo ultricies. Nullam id libero feugiat, rutrum orci vitae, bibendum lorem. Proin sed eros arcu. Pellentesque tempor mauris risus, quis accumsan nisl rhoncus et. Proin orci est, venenatis a dapibus et, tincidunt nec dolor. Aenean porta justo id massa molestie pretium. Praesent accumsan sollicitudin dignissim. Phasellus sed ipsum fermentum, varius justo a, rutrum nisl. Aliquam erat volutpat. Vivamus accumsan metus quis felis sagittis dictum. Proin feugiat turpis nec finibus eleifend. Curabitur non justo ipsum. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae;" ;
     ui:order 11 .
-    
+
 
 #################################################################
-#    Label Component - one example
+#    Label variant - one example
 #################################################################
 
-view:LabelSectionHeader rdf:type ui:Title ;
-    ui:hasText "Label Component" ;
+view:LabelSectionHeader rdf:type ui:Label ;
+    ui:hasType "title" ;
+    ui:hasText "Label Variant" ;
     ui:hasLevel 2 ;
     ui:order 12 .
 
 view:ImportantNoticeLabel rdf:type ui:Label ;
+    ui:hasType "label" ;
     ui:hasText "System status: component showcase is active and rendering ontology-defined UI elements." ;
     ui:order 13 .
 
@@ -104,7 +117,8 @@ view:ImportantNoticeLabel rdf:type ui:Label ;
 #    Table Component - one example
 #################################################################
 
-view:TableSectionHeader rdf:type ui:Title ;
+view:TableSectionHeader rdf:type ui:Label ;
+    ui:hasType "title" ;
     ui:hasText "Table Component" ;
     ui:hasLevel 2 ;
     ui:order 14 .
