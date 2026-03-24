@@ -9,7 +9,8 @@ import {
 import {
   GET_METADATA_QUERY,
   GET_BUSINESS_MODELS_QUERY,
-  GET_BUSINESS_MODELS_PARAMETERS_QUERY
+  GET_BUSINESS_MODELS_PARAMETERS_QUERY,
+  GET_BUSINESS_MODELS_OUTPUT_METADATA_QUERY
 } from './queries.js';
 
 /**
@@ -40,7 +41,8 @@ export async function findEndpoints(store, existingPrefixes = {}) {
   const queryPrefixes = extractPrefixesFromSparql(
     GET_METADATA_QUERY +
     GET_BUSINESS_MODELS_QUERY +
-    GET_BUSINESS_MODELS_PARAMETERS_QUERY
+    GET_BUSINESS_MODELS_PARAMETERS_QUERY +
+    GET_BUSINESS_MODELS_OUTPUT_METADATA_QUERY
   );
 
   const allPrefixes = { ...DEFAULT_PREFIXES, ...existingPrefixes, ...queryPrefixes };
@@ -75,9 +77,32 @@ export async function findEndpoints(store, existingPrefixes = {}) {
     });
   });
 
+  // 4. Output Schema
+  const outputRows = await runSelectQuery(
+    store,
+    GET_BUSINESS_MODELS_OUTPUT_METADATA_QUERY,
+    ['bm', 'om', 'ot']
+  );
+
+  const outputSchema = {};
+  outputRows.forEach((row) => {
+    if (!row.bm || !row.om) return;
+    const bmName = uriToEndpointPath(row.bm, allPrefixes);
+    if (!outputSchema[bmName]) outputSchema[bmName] = [];
+
+    // Extract local name from URI (after #)
+    const localName = row.om.split('#').pop() || row.om.split('/').pop();
+
+    outputSchema[bmName].push({
+      field: localName,
+      type: String(row.ot)
+    });
+  });
+
   return {
     metadata,
     businessModels,
-    parameters
+    parameters,
+    outputSchema
   };
 }

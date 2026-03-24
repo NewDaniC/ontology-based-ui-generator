@@ -1,0 +1,45 @@
+@base <http://www.cedri.com/SmartLEM-GetLastECMarketBalance-View#> .
+
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+@prefix ui: <http://www.cedri.com/OntologyToUI-UserInterface#> .
+@prefix EC_Operations: <http://www.cedri.com/SmartLEM-EC-Operations#> .
+
+@prefix view: <http://www.cedri.com/SmartLEM-GetLastECMarketBalance-View#> .
+
+<http://www.cedri.com/SmartLEM-GetLastECMarketBalance-View> rdf:type owl:Ontology ;
+    owl:versionIRI <http://www.cedri.com/SmartLEM-GetLastECMarketBalance-View/1.0.0> ;
+    owl:imports <http://www.cedri.com/OntologyToUI-UserInterface/1.0.0> ,
+                <http://www.cedri.com/SmartLEM-EC-Operations/1.0.0> ;
+    <http://purl.org/dc/terms/description> "View ontology for displaying the last Energy Community market balance, including billing per member." ;
+    <http://purl.org/dc/terms/issued> "2026-02-17" .
+
+#################################################################
+#    UI Elements
+#################################################################
+
+# Page Title
+view:PageTitle rdf:type ui:Label ;
+    ui:hasType "title" ;
+    ui:hasText "Energy Community Market Balance" ;
+    ui:hasLevel 1 ;
+    ui:order 1 .
+
+# Description paragraph
+view:Description rdf:type ui:Label ;
+    ui:hasType "paragraph" ;
+    ui:hasText "This view displays the billing information from the last simulation of an Energy Community, including cost, revenue and payment per member. Enter the Energy Community ID and click 'Load Data' to visualize the results." ;
+    ui:order 2 .
+
+# Billing per member Table
+view:BillingTable rdf:type ui:Table ;
+    ui:hasTitle "Member Billing" ;
+    ui:hasBusinessModel EC_Operations:GetLastEnergyCommunityMarketBalance ;
+    ui:hasColumnMetadata EC_Operations:community_billing.member_id ,
+                         EC_Operations:community_billing.total_cost_eur ,
+                         EC_Operations:community_billing.total_revenue_eur ,
+                         EC_Operations:community_billing.total_payment_eur ;
+    ui:order 3 .

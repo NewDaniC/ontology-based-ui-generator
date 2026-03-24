@@ -75,7 +75,7 @@ EC_Operations:GetWeatherBM rdf:type owl:Class ;
 #    Individuals
 #################################################################
 
-# Endpoint Parameters
+# Endpoint Parameters (Expected Inputs)
 
 EC_Operations:EC_Name rdf:type owl:NamedIndividual ,
                                          bm:Parameter ;
@@ -122,6 +122,480 @@ EC_Operations:AssetData rdf:type owl:NamedIndividual ,
                             bm:hasParameterLabel "AssetData" ;
                             bm:hasParameterType "UploadFile" .
 
+# Expected Output Metadata
+
+EC_Operations:status rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:EnergyCommunityID rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:MemberID rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:simulation_timestamp rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:desc rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:member_id rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:member_type rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:building_size rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:building_surface_area rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:occupants rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:building_insulation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:appliances rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:occupancy_schedule rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:heating_type rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:heating_system rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:cooling_system rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:water_heating_system rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:assets rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "object_list" .
+
+EC_Operations:assets.asset_name rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:assets.load_capacity rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:assets.installed_power rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:assets.rated_power rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:assets.tilt rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:assets.orientation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:assets.efficiency rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:last_billing rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "object" .
+
+EC_Operations:last_billing.simulation_timestamp rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:last_billing.total_cost_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:last_billing.total_revenue_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:last_billing.total_payment_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:EC_ID rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:EC_NAME rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:LATITUDE rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:LONGITUDE rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:TOU rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:FIT rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:MEMBERS rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "object_list" .
+
+EC_Operations:MEMBERS.member_id rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:MEMBERS.member_type rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:MEMBERS.building_size rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:MEMBERS.building_surface_area rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:MEMBERS.occupants rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:MEMBERS.building_insulation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:MEMBERS.appliances rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:MEMBERS.occupancy_schedule rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:MEMBERS.heating_type rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:MEMBERS.heating_system rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:MEMBERS.cooling_system rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:MEMBERS.water_heating_system rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:MEMBERS.assets rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "object_list" .
+
+EC_Operations:MEMBERS.assets.asset_name rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:MEMBERS.assets.load_capacity rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:MEMBERS.assets.installed_power rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:MEMBERS.assets.rated_power rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:MEMBERS.assets.tilt rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:MEMBERS.assets.orientation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:MEMBERS.assets.efficiency rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:MEMBERS.last_billing rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "object" .
+
+EC_Operations:MEMBERS.last_billing.simulation_timestamp rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:MEMBERS.last_billing.total_cost_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:MEMBERS.last_billing.total_revenue_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:MEMBERS.last_billing.total_payment_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:community_consumption_generation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "object_list" .
+
+EC_Operations:community_consumption_generation.Timestamp rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:community_consumption_generation.consumption rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:community_consumption_generation.generation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:community_consumption_generation.net_balance rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:community_total_cost_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:community_total_revenue_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:community_total_payment_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:community_billing rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "object_list" .
+
+EC_Operations:community_billing.member_id rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:community_billing.total_cost_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:community_billing.total_revenue_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:community_billing.total_payment_eur rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:results rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "object_list" .
+
+EC_Operations:results.Timestamp rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:results.consumption rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:results.generation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:results.power rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:results.net_balance rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:results.deficit rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:results.surplus rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:results.asset_name rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:results.asset_type rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:WeatherData rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "object_list" .
+
+EC_Operations:WeatherData.Timestamp rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "str" .
+
+EC_Operations:WeatherData.temperature_2m rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.relativehumidity_2m rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:WeatherData.dewpoint_2m rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.temperature rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.precipitation_probability rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:WeatherData.precipitation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.weathercode rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:WeatherData.surface_pressure rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.cloudcover rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:WeatherData.cloudcover_low rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:WeatherData.cloudcover_mid rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:WeatherData.cloudcover_high rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:WeatherData.visibility rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:WeatherData.evapotranspiration rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.windspeed rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.winddirection_10m rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
+EC_Operations:WeatherData.windgusts_10m rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.uv_index rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.uv_index_clear_sky rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.cape rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.shortwave_radiation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.direct_radiation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.diffuse_radiation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.direct_normal_irradiance rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.terrestrial_radiation rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.shortwave_radiation_instant rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.direct_radiation_instant rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.diffuse_radiation_instant rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.direct_normal_irradiance_instant rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.terrestrial_radiation_instant rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "float" .
+
+EC_Operations:WeatherData.hour rdf:type owl:NamedIndividual ,
+                              md:Metadata ;
+                     md:hasType "int" .
+
 # Create EC Business Model
 
 EC_Operations:CreateEnergyCommunity rdf:type owl:NamedIndividual ,
@@ -131,7 +605,10 @@ EC_Operations:CreateEnergyCommunity rdf:type owl:NamedIndividual ,
                                              EC_Operations:EC_Latitude ,
                                              EC_Operations:EC_Longitude ,
                                              EC_Operations:EC_TOU ,
-                                             EC_Operations:EC_FIT .
+                                             EC_Operations:EC_FIT ;
+                             bm:hasOutputMetadata EC_Operations:status ,
+                                                  EC_Operations:EnergyCommunityID ,
+                                                  EC_Operations:desc .
 
 EC_Operations:CreateEnergyCommunityFunction rdf:type owl:NamedIndividual ,
                                        excode:ExternalCode ;
@@ -146,7 +623,10 @@ EC_Operations:AddMember rdf:type owl:NamedIndividual ,
                                       EC_Operations:AddMemberBM ;
                              bm:hasExternalCode EC_Operations:AddMemberFunction ;
                              bm:hasParameter EC_Operations:EC_ID ,
-                                             EC_Operations:MemberData .
+                                             EC_Operations:MemberData ;
+                             bm:hasOutputMetadata EC_Operations:status ,
+                                                  EC_Operations:MemberID ,
+                                                  EC_Operations:desc .
 
 EC_Operations:AddMemberFunction rdf:type owl:NamedIndividual ,
                                        excode:ExternalCode ;
@@ -163,7 +643,9 @@ EC_Operations:AddAsset rdf:type owl:NamedIndividual ,
                              bm:hasExternalCode EC_Operations:AddAssetFunction ;
                              bm:hasParameter EC_Operations:EC_ID ,
                                              EC_Operations:Member_ID ,
-                                             EC_Operations:AssetData .
+                                             EC_Operations:AssetData ;
+                             bm:hasOutputMetadata EC_Operations:status ,
+                                                  EC_Operations:desc .
 
 EC_Operations:AddAssetFunction rdf:type owl:NamedIndividual ,
                                        excode:ExternalCode ;
@@ -179,7 +661,30 @@ EC_Operations:GetMember rdf:type owl:NamedIndividual ,
                                       EC_Operations:GetMemberBM ;
                              bm:hasExternalCode EC_Operations:GetMemberFunction ;
                              bm:hasParameter EC_Operations:EC_ID ,
-                                             EC_Operations:Member_ID .
+                                             EC_Operations:Member_ID ;
+                             bm:hasOutputMetadata EC_Operations:status ,
+                                                  EC_Operations:desc ,
+                                                  EC_Operations:member_id ,
+                                                  EC_Operations:member_type ,
+                                                  EC_Operations:building_size ,
+                                                  EC_Operations:building_surface_area ,
+                                                  EC_Operations:occupants ,
+                                                  EC_Operations:building_insulation ,
+                                                  EC_Operations:appliances ,
+                                                  EC_Operations:occupancy_schedule ,
+                                                  EC_Operations:heating_type ,
+                                                  EC_Operations:heating_system ,
+                                                  EC_Operations:cooling_system ,
+                                                  EC_Operations:water_heating_system ,
+                                                  EC_Operations:assets ,
+                                                  EC_Operations:assets.asset_name ,
+                                                  EC_Operations:assets.load_capacity ,
+                                                  EC_Operations:assets.installed_power ,
+                                                  EC_Operations:last_billing ,
+                                                  EC_Operations:last_billing.simulation_timestamp ,
+                                                  EC_Operations:last_billing.total_cost_eur ,
+                                                  EC_Operations:last_billing.total_revenue_eur ,
+                                                  EC_Operations:last_billing.total_payment_eur .
 
 EC_Operations:GetMemberFunction rdf:type owl:NamedIndividual ,
                                        excode:ExternalCode ;
@@ -194,7 +699,37 @@ EC_Operations:GetMemberFunction rdf:type owl:NamedIndividual ,
 EC_Operations:GetEnergyCommunity rdf:type owl:NamedIndividual ,
                                       EC_Operations:GetEnergyCommunityBM ;
                              bm:hasExternalCode EC_Operations:GetEnergyCommunityFunction ;
-                             bm:hasParameter EC_Operations:EC_ID .
+                             bm:hasParameter EC_Operations:EC_ID ;
+                             bm:hasOutputMetadata EC_Operations:status ,
+                                                  EC_Operations:desc ,
+                                                  EC_Operations:EC_ID ,
+                                                  EC_Operations:EC_NAME ,
+                                                  EC_Operations:LATITUDE ,
+                                                  EC_Operations:LONGITUDE ,
+                                                  EC_Operations:TOU ,
+                                                  EC_Operations:FIT ,
+                                                  EC_Operations:MEMBERS ,
+                                                  EC_Operations:MEMBERS.member_id ,
+                                                  EC_Operations:MEMBERS.member_type ,
+                                                  EC_Operations:MEMBERS.building_size ,
+                                                  EC_Operations:MEMBERS.building_surface_area ,
+                                                  EC_Operations:MEMBERS.occupants ,
+                                                  EC_Operations:MEMBERS.building_insulation ,
+                                                  EC_Operations:MEMBERS.appliances ,
+                                                  EC_Operations:MEMBERS.occupancy_schedule ,
+                                                  EC_Operations:MEMBERS.heating_type ,
+                                                  EC_Operations:MEMBERS.heating_system ,
+                                                  EC_Operations:MEMBERS.cooling_system ,
+                                                  EC_Operations:MEMBERS.water_heating_system ,
+                                                  EC_Operations:MEMBERS.assets ,
+                                                  EC_Operations:MEMBERS.assets.asset_name ,
+                                                  EC_Operations:MEMBERS.assets.load_capacity ,
+                                                  EC_Operations:MEMBERS.assets.installed_power ,
+                                                  EC_Operations:MEMBERS.last_billing ,
+                                                  EC_Operations:MEMBERS.last_billing.simulation_timestamp ,
+                                                  EC_Operations:MEMBERS.last_billing.total_cost_eur ,
+                                                  EC_Operations:MEMBERS.last_billing.total_revenue_eur ,
+                                                  EC_Operations:MEMBERS.last_billing.total_payment_eur .
 
 EC_Operations:GetEnergyCommunityFunction rdf:type owl:NamedIndividual ,
                                        excode:ExternalCode ;
@@ -209,7 +744,10 @@ EC_Operations:GetEnergyCommunityFunction rdf:type owl:NamedIndividual ,
 EC_Operations:SimulateEnergyCommunity rdf:type owl:NamedIndividual ,
                                       EC_Operations:SimulateEnergyCommunityBM ;
                              bm:hasExternalCode EC_Operations:SimulateEnergyCommunityFunction ;
-                             bm:hasParameter EC_Operations:EC_ID .
+                             bm:hasParameter EC_Operations:EC_ID ;
+                             bm:hasOutputMetadata EC_Operations:status ,
+                                                  EC_Operations:desc ,
+                                                  EC_Operations:simulation_timestamp .
 
 EC_Operations:SimulateEnergyCommunityFunction rdf:type owl:NamedIndividual ,
                                        excode:ExternalCode ;
@@ -224,7 +762,15 @@ EC_Operations:SimulateEnergyCommunityFunction rdf:type owl:NamedIndividual ,
 EC_Operations:GetLastEnergyCommunityConsProdBalance rdf:type owl:NamedIndividual ,
                                       EC_Operations:GetLastEnergyCommunityConsProdBalanceBM ;
                              bm:hasExternalCode EC_Operations:GetLastEnergyCommunityConsProdBalanceFunction ;
-                             bm:hasParameter EC_Operations:EC_ID .
+                             bm:hasParameter EC_Operations:EC_ID ;
+                             bm:hasOutputMetadata EC_Operations:status ,
+                                                  EC_Operations:desc ,
+                                                  EC_Operations:simulation_timestamp ,
+                                                  EC_Operations:community_consumption_generation ,
+                                                  EC_Operations:community_consumption_generation.Timestamp ,
+                                                  EC_Operations:community_consumption_generation.consumption ,
+                                                  EC_Operations:community_consumption_generation.generation ,
+                                                  EC_Operations:community_consumption_generation.net_balance .
 
 EC_Operations:GetLastEnergyCommunityConsProdBalanceFunction rdf:type owl:NamedIndividual ,
                                        excode:ExternalCode ;
@@ -239,7 +785,18 @@ EC_Operations:GetLastEnergyCommunityConsProdBalanceFunction rdf:type owl:NamedIn
 EC_Operations:GetLastEnergyCommunityMarketBalance rdf:type owl:NamedIndividual ,
                                       EC_Operations:GetLastEnergyCommunityMarketBalanceBM ;
                              bm:hasExternalCode EC_Operations:GetLastEnergyCommunityMarketBalanceFunction ;
-                             bm:hasParameter EC_Operations:EC_ID .
+                             bm:hasParameter EC_Operations:EC_ID ;
+                             bm:hasOutputMetadata EC_Operations:status ,
+                                                  EC_Operations:desc ,
+                                                  EC_Operations:simulation_timestamp ,
+                                                  EC_Operations:community_total_cost_eur ,
+                                                  EC_Operations:community_total_revenue_eur ,
+                                                  EC_Operations:community_total_payment_eur ,
+                                                  EC_Operations:community_billing ,
+                                                  EC_Operations:community_billing.member_id ,
+                                                  EC_Operations:community_billing.total_cost_eur ,
+                                                  EC_Operations:community_billing.total_revenue_eur ,
+                                                  EC_Operations:community_billing.total_payment_eur .
 
 EC_Operations:GetLastEnergyCommunityMarketBalanceFunction rdf:type owl:NamedIndividual ,
                                        excode:ExternalCode ;
@@ -253,9 +810,21 @@ EC_Operations:GetLastEnergyCommunityMarketBalanceFunction rdf:type owl:NamedIndi
 
 EC_Operations:GetMemberConsProdDeficitSurplusBalance rdf:type owl:NamedIndividual ,
                                       EC_Operations:GetMemberConsProdDeficitSurplusBalanceBM ;
-                                bm:hasExternalCode EC_Operations:GetMemberConsProdDeficitSurplusBalanceFunction ;
-                                bm:hasParameter EC_Operations:EC_ID ,
-                                                EC_Operations:Member_ID .
+                                 bm:hasExternalCode EC_Operations:GetMemberConsProdDeficitSurplusBalanceFunction ;
+                                 bm:hasParameter EC_Operations:EC_ID ,
+                                                 EC_Operations:Member_ID ;
+                                 bm:hasOutputMetadata EC_Operations:status ,
+                                                      EC_Operations:desc ,
+                                                      EC_Operations:MemberID ,
+                                                      EC_Operations:simulation_timestamp ,
+                                                      EC_Operations:results ,
+                                                      EC_Operations:results.Timestamp ,
+                                                      EC_Operations:results.consumption ,
+                                                      EC_Operations:results.generation ,
+                                                      EC_Operations:results.power ,
+                                                      EC_Operations:results.net_balance ,
+                                                      EC_Operations:results.deficit ,
+                                                      EC_Operations:results.surplus .
 
 EC_Operations:GetMemberConsProdDeficitSurplusBalanceFunction rdf:type owl:NamedIndividual ,
                                        excode:ExternalCode ;
@@ -269,9 +838,20 @@ EC_Operations:GetMemberConsProdDeficitSurplusBalanceFunction rdf:type owl:NamedI
 
 EC_Operations:GetMemberAssetOperation rdf:type owl:NamedIndividual ,
                                       EC_Operations:GetMemberAssetOperationBM ;
-                                bm:hasExternalCode EC_Operations:GetMemberAssetOperationFunction ;
-                                bm:hasParameter EC_Operations:EC_ID ,
-                                                EC_Operations:Member_ID .
+                                 bm:hasExternalCode EC_Operations:GetMemberAssetOperationFunction ;
+                                 bm:hasParameter EC_Operations:EC_ID ,
+                                                EC_Operations:Member_ID ;
+                                 bm:hasOutputMetadata EC_Operations:status ,
+                                                      EC_Operations:desc ,
+                                                      EC_Operations:MemberID ,
+                                                      EC_Operations:simulation_timestamp ,
+                                                      EC_Operations:results ,
+                                                      EC_Operations:results.Timestamp ,
+                                                      EC_Operations:results.consumption ,
+                                                      EC_Operations:results.generation ,
+                                                      EC_Operations:results.power ,
+                                                      EC_Operations:results.asset_name ,
+                                                      EC_Operations:results.asset_type .
 
 EC_Operations:GetMemberAssetOperationFunction rdf:type owl:NamedIndividual ,
                                        excode:ExternalCode ;
@@ -286,7 +866,43 @@ EC_Operations:GetMemberAssetOperationFunction rdf:type owl:NamedIndividual ,
 EC_Operations:GetWeather rdf:type owl:NamedIndividual ,
                                       EC_Operations:GetWeatherBM ;
                              bm:hasExternalCode EC_Operations:WeatherFunction ;
-                             bm:hasParameter EC_Operations:EC_ID .
+                             bm:hasParameter EC_Operations:EC_ID ;
+                             bm:hasOutputMetadata EC_Operations:status ,
+                                                  EC_Operations:desc ,
+                                                  EC_Operations:WeatherData ,
+                                                  EC_Operations:WeatherData.Timestamp ,
+                                                  EC_Operations:WeatherData.temperature_2m ,
+                                                  EC_Operations:WeatherData.relativehumidity_2m ,
+                                                  EC_Operations:WeatherData.dewpoint_2m ,
+                                                  EC_Operations:WeatherData.temperature ,
+                                                  EC_Operations:WeatherData.precipitation_probability ,
+                                                  EC_Operations:WeatherData.precipitation ,
+                                                  EC_Operations:WeatherData.weathercode ,
+                                                  EC_Operations:WeatherData.surface_pressure ,
+                                                  EC_Operations:WeatherData.cloudcover ,
+                                                  EC_Operations:WeatherData.cloudcover_low ,
+                                                  EC_Operations:WeatherData.cloudcover_mid ,
+                                                  EC_Operations:WeatherData.cloudcover_high ,
+                                                  EC_Operations:WeatherData.visibility ,
+                                                  EC_Operations:WeatherData.evapotranspiration ,
+                                                  EC_Operations:WeatherData.windspeed ,
+                                                  EC_Operations:WeatherData.winddirection_10m ,
+                                                  EC_Operations:WeatherData.windgusts_10m ,
+                                                  EC_Operations:WeatherData.uv_index ,
+                                                  EC_Operations:WeatherData.uv_index_clear_sky ,
+                                                  EC_Operations:WeatherData.cape ,
+                                                  EC_Operations:WeatherData.shortwave_radiation ,
+                                                  EC_Operations:WeatherData.direct_radiation ,
+                                                  EC_Operations:WeatherData.diffuse_radiation ,
+                                                  EC_Operations:WeatherData.direct_normal_irradiance ,
+                                                  EC_Operations:WeatherData.terrestrial_radiation ,
+                                                  EC_Operations:WeatherData.shortwave_radiation_instant ,
+                                                  EC_Operations:WeatherData.direct_radiation_instant ,
+                                                  EC_Operations:WeatherData.diffuse_radiation_instant ,
+                                                  EC_Operations:WeatherData.direct_normal_irradiance_instant ,
+                                                  EC_Operations:WeatherData.terrestrial_radiation_instant ,
+                                                  EC_Operations:WeatherData.hour .
+
 
 EC_Operations:WeatherFunction rdf:type owl:NamedIndividual ,
                                        excode:ExternalCode ;

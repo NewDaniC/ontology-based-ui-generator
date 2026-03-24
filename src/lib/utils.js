@@ -44,8 +44,62 @@ export function uriToEndpointPath(uri, prefixes = DEFAULT_PREFIXES) {
   }
 
   // Fallback: last fragment
-  const match = uri.match(/([^\/\#]+)$/);
+  const match = uri.match(/([^/#]+)$/);
   return match ? match[1] : uri;
+}
+
+// Extract local name from a URI (after # or last /)
+// e.g., "http://example.com/SmartLEM-Weather#Temperature2m_R" -> "Temperature2m_R"
+export function extractLocalName(uri) {
+  if (!uri) return null;
+  const hashIndex = uri.lastIndexOf('#');
+  if (hashIndex !== -1) return uri.substring(hashIndex + 1);
+  const slashIndex = uri.lastIndexOf('/');
+  if (slashIndex !== -1) return uri.substring(slashIndex + 1);
+  return uri;
+}
+
+// Convert metadata local name to API JSON key
+// e.g., "Temperature2m_R" -> "temperature_2m"
+export function metadataToJsonKey(metadataName) {
+  if (!metadataName) return null;
+  let key = metadataName.replace(/_R$/, '');
+  if (key.includes('.')) key = key.split('.').pop();
+  key = key
+    .replace(/([a-z])(\d)/g, '$1_$2')
+    .replace(/([A-Z])/g, '_$1')
+    .toLowerCase()
+    .replace(/^_/, '');
+  return key;
+}
+
+// Find a key in an object using case-insensitive matching
+export function findKeyIgnoreCase(obj, searchKey) {
+  if (!obj || !searchKey) return null;
+  const lower = searchKey.toLowerCase();
+  return Object.keys(obj).find(k => k.toLowerCase() === lower) || null;
+}
+
+// Extract endpoint path from BusinessModel URI
+// e.g., "http://www.cedri.com/SmartLEM-EC-Operations#CreateEnergyCommunity" -> "/EC_Operations/CreateEnergyCommunity/run"
+export function buildEndpointPath(bmUri) {
+  if (!bmUri) return null;
+  const parts = bmUri.split('#');
+  if (parts.length !== 2) return null;
+  const classMatch = parts[0].match(/SmartLEM-(.+)$/);
+  if (!classMatch) return null;
+  const className = classMatch[1].replace(/-/g, '_');
+  return `/${className}/${parts[1]}/run`;
+}
+
+// Find parameters for a given BusinessModel local name in the parameters index
+export function findBmParams(parameters, bmLocalName) {
+  if (!parameters || !bmLocalName) return [];
+  if (parameters[bmLocalName]) return parameters[bmLocalName];
+  for (const key of Object.keys(parameters)) {
+    if (key.endsWith(`/${bmLocalName}`) || key === bmLocalName) return parameters[key];
+  }
+  return [];
 }
 
 // SPARQL SELECT helper

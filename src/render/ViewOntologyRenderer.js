@@ -18,7 +18,11 @@ const ELEMENT_TYPES = {
   Table: {
     type: UI('Table'),
     properties: {
+      title: UI('hasTitle'),
       bm: UI('hasBusinessModel'),
+    },
+    multiProperties: {
+      columnMetadata: UI('hasColumnMetadata'),
     },
   },
   Form: {
@@ -89,6 +93,13 @@ function extractElementsOfType(store, elementType, config) {
     // Extract all defined properties for this element type
     for (const [propName, predicate] of Object.entries(config.properties)) {
       element[propName] = getPropertyValue(store, subject, predicate);
+    }
+
+    // Extract multi-value properties (e.g., columnMetadata)
+    if (config.multiProperties) {
+      for (const [propName, predicate] of Object.entries(config.multiProperties)) {
+        element[propName] = getAllPropertyValues(store, subject, predicate);
+      }
     }
 
     // Get order property (common to all elements)

@@ -47,3 +47,17 @@ WHERE {
   ?p bm:hasParameterType ?pt .
 }
 `;
+
+// Query SPARQL que busca os output metadata de cada business model.
+// Retorna o URI do business model (?bm), o URI do output metadata (?om),
+// e o tipo do metadata (?ot). Usado para saber o schema de resposta da API.
+export const GET_BUSINESS_MODELS_OUTPUT_METADATA_QUERY = `
+PREFIX md: <http://www.cedri.com/OntologyToAPI-Metadata#>
+PREFIX bm: <http://www.cedri.com/OntologyToAPI-BusinessModel#>
+
+SELECT ?bm ?om ?ot
+WHERE {
+  ?bm bm:hasOutputMetadata ?om .
+  ?om md:hasType ?ot .
+}
+`;

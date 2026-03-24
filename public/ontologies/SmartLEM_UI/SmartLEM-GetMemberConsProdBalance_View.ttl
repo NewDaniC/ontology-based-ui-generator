@@ -1,0 +1,57 @@
+@base <http://www.cedri.com/SmartLEM-GetMemberConsProdBalance-View#> .
+
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+@prefix ui: <http://www.cedri.com/OntologyToUI-UserInterface#> .
+@prefix EC_Operations: <http://www.cedri.com/SmartLEM-EC-Operations#> .
+
+@prefix view: <http://www.cedri.com/SmartLEM-GetMemberConsProdBalance-View#> .
+
+<http://www.cedri.com/SmartLEM-GetMemberConsProdBalance-View> rdf:type owl:Ontology ;
+    owl:versionIRI <http://www.cedri.com/SmartLEM-GetMemberConsProdBalance-View/1.0.0> ;
+    owl:imports <http://www.cedri.com/OntologyToUI-UserInterface/1.0.0> ,
+                <http://www.cedri.com/SmartLEM-EC-Operations/1.0.0> ;
+    <http://purl.org/dc/terms/description> "View ontology for displaying the consumption, production, deficit and surplus balance of a member from the last simulation." ;
+    <http://purl.org/dc/terms/issued> "2026-02-17" .
+
+#################################################################
+#    UI Elements
+#################################################################
+
+# Page Title
+view:PageTitle rdf:type ui:Label ;
+    ui:hasType "title" ;
+    ui:hasText "Member Consumption, Production & Balance" ;
+    ui:hasLevel 1 ;
+    ui:order 1 .
+
+# Description paragraph
+view:Description rdf:type ui:Label ;
+    ui:hasType "paragraph" ;
+    ui:hasText "This view displays the consumption, generation, net balance, deficit and surplus from the last simulation for a specific member of an Energy Community. Enter the Energy Community ID and Member ID, then click 'Load Data'." ;
+    ui:order 2 .
+
+# Member Cons/Prod/Balance Line Plot
+view:MemberBalancePlot rdf:type ui:LinePlot ;
+    ui:hasTitle "Member Energy Balance" ;
+    ui:hasBusinessModel EC_Operations:GetMemberConsProdDeficitSurplusBalance ;
+    ui:hasIndependentMetadata EC_Operations:results.Timestamp ;
+    ui:hasDependentMetadata EC_Operations:results.consumption ,
+                            EC_Operations:results.generation ,
+                            EC_Operations:results.power ,
+                            EC_Operations:results.net_balance ,
+                            EC_Operations:results.deficit ,
+                            EC_Operations:results.surplus ;
+    ui:hasSeriesAlias "results.consumption=Consumption (kWh)" ,
+                      "results.generation=Generation (kWh)" ,
+                      "results.power=Power (kW)" ,
+                      "results.net_balance=Net Balance (kWh)" ,
+                      "results.deficit=Deficit (kWh)" ,
+                      "results.surplus=Surplus (kWh)" ;
+    ui:hasXAxisLabel "Timestamp" ;
+    ui:hasYAxisLabel "Energy (kWh)" ;
+    ui:hasLegendPosition "bottom" ;
+    ui:order 3 .
