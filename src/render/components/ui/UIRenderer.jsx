@@ -20,7 +20,9 @@ const COMPONENT_MAP = {
     <TableComponent
       key={element.element}
       table={element.element}
+      title={element.title}
       bm={element.bm}
+      columns={element.columnMetadata || []}
       parameters={apiEndpoints?.parameters}
     />
   ),
@@ -31,6 +33,7 @@ const COMPONENT_MAP = {
       title={element.title}
       bm={element.bm}
       parameters={apiEndpoints?.parameters}
+      outputSchema={apiEndpoints?.outputSchema}
     />
   ),
   Graph: ({ element, apiEndpoints }) => (

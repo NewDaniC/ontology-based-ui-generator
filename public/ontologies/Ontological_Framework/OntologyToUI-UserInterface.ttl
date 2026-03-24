@@ -152,8 +152,15 @@
 :hasTitle rdf:type owl:DatatypeProperty ,
                    owl:FunctionalProperty ;
           rdfs:domain :Graph ,
-                      :Form ;
+                      :Form ,
+                      :Table ;
           rdfs:range xsd:string .
+
+###  http://www.cedri.com/SmartLEM-UserInterface#hasColumnMetadata
+:hasColumnMetadata rdf:type owl:ObjectProperty ;
+                   rdfs:domain :Table ;
+                   rdfs:range md:Metadata ;
+                   rdfs:comment "Specifies which metadata fields to display as columns in a Table. Repeat for each column." .
 
 ###  http://www.cedri.com/SmartLEM-UserInterface#hasText
 :hasText rdf:type owl:DatatypeProperty ,

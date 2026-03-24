@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Card, Form, InputNumber, Button, Typography, Alert, Spin } from 'antd';
+import { Card, Typography, Alert, Spin } from 'antd';
 import Plot from 'react-plotly.js';
+import { extractLocalName, metadataToJsonKey, findKeyIgnoreCase, buildEndpointPath } from '../../../lib/utils.js';
+import ParameterForm from './ParameterForm.jsx';
 
 const { Title, Text } = Typography;
-
-// API base URL
-const API_BASE_URL = 'http://127.0.0.1:5000';
 
 // Map graph types from ontology to Plotly types
 const PLOTLY_TYPE_MAP = {
@@ -34,50 +33,6 @@ const SERIES_COLORS = [
   '#e377c2',  // Pink
   '#7f7f7f',  // Gray
 ];
-
-// Extract the local name from a URI
-// e.g., "http://www.cedri.com/SmartLEM-Weather#Temperature2m_R" -> "Temperature2m_R"
-function extractLocalName(uri) {
-  if (!uri) return null;
-  const hashIndex = uri.lastIndexOf('#');
-  if (hashIndex !== -1) {
-    return uri.substring(hashIndex + 1);
-  }
-  const slashIndex = uri.lastIndexOf('/');
-  if (slashIndex !== -1) {
-    return uri.substring(slashIndex + 1);
-  }
-  return uri;
-}
-
-// Convert metadata local name to API JSON key
-// e.g., "Temperature2m_R" -> "temperature_2m"
-// This handles the naming convention differences between ontology and API
-function metadataToJsonKey(metadataName) {
-  if (!metadataName) return null;
-
-  // Remove "_R" suffix if present (ontology naming convention)
-  let key = metadataName.replace(/_R$/, '');
-
-  // Convert CamelCase to snake_case and lowercase
-  // Handle special cases like "2m" -> "_2m"
-  key = key
-    .replace(/([a-z])(\d)/g, '$1_$2')  // number after letter: add underscore
-    .replace(/([A-Z])/g, '_$1')         // uppercase: add underscore before
-    .toLowerCase()
-    .replace(/^_/, '');                 // remove leading underscore
-
-  return key;
-}
-
-// Find the actual key in an object using case-insensitive matching
-// Returns the actual key name or null if not found
-function findKeyIgnoreCase(obj, searchKey) {
-  if (!obj || !searchKey) return null;
-  const lowerSearchKey = searchKey.toLowerCase();
-  const actualKey = Object.keys(obj).find(k => k.toLowerCase() === lowerSearchKey);
-  return actualKey || null;
-}
 
 // Get value from object using case-insensitive key matching
 function getValueIgnoreCase(obj, searchKey) {
@@ -129,23 +84,6 @@ function parseSeriesAliases(seriesAliases) {
   return aliasMap;
 }
 
-// Extract endpoint path from BusinessModel URI
-function buildEndpointPath(bmUri) {
-  if (!bmUri) return null;
-
-  const parts = bmUri.split('#');
-  if (parts.length !== 2) return null;
-
-  const basePart = parts[0];
-  const name = parts[1];
-
-  const classMatch = basePart.match(/SmartLEM-(.+)$/);
-  if (!classMatch) return null;
-
-  const className = classMatch[1].replace(/-/g, '_');
-  return `/${className}/${name}/run`;
-}
-
 export default function GraphComponent({
   graph,
   title,
@@ -159,30 +97,12 @@ export default function GraphComponent({
   legendPosition = 'bottom',
   parameters,
 }) {
-  const [formInstance] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [plotData, setPlotData] = useState(null);
 
   const graphName = graph?.split('#')[1] || graph?.split('/').pop() || 'Graph';
   const displayTitle = title || graphName;
-
-  // Extract BusinessModel name
-  const bmLocalName = bm?.split('#')[1] || bm?.split('/').pop() || '';
-
-  // Find parameters for this BusinessModel
-  const findParams = () => {
-    if (!parameters || !bmLocalName) return [];
-    if (parameters[bmLocalName]) return parameters[bmLocalName];
-    for (const key of Object.keys(parameters)) {
-      if (key.endsWith(`/${bmLocalName}`) || key === bmLocalName) {
-        return parameters[key];
-      }
-    }
-    return [];
-  };
-
-  const bmParams = findParams();
   const endpointPath = buildEndpointPath(bm);
   const seriesAliasMap = parseSeriesAliases(seriesAliases);
 
@@ -202,54 +122,40 @@ export default function GraphComponent({
     const yAxisArray = Array.isArray(yAxes) ? yAxes : [yAxes].filter(Boolean);
     console.log('Y-axes URIs:', yAxisArray);
 
-    // Handle different data structures:
-    // 1. Array of objects: [{timestamp: ..., temp: ...}, ...]
-    // 2. Object with arrays: {timestamp: [...], temp: [...]}
+    // Resolve the data source: the plottable array may be at the top level
+    // or nested inside a wrapper key (e.g., "WeatherData", "results", etc.)
+    let dataArray = null;
+
+    if (Array.isArray(apiData)) {
+      dataArray = apiData;
+    } else {
+      // Search for the first array of objects that contains the expected xKey
+      for (const val of Object.values(apiData)) {
+        if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'object' && findKeyIgnoreCase(val[0], xKey)) {
+          dataArray = val;
+          break;
+        }
+      }
+    }
+
     let xValues = [];
     let yValuesMap = {};
 
-    if (Array.isArray(apiData)) {
-      // API returns array of objects - extract values from each object
-      console.log('Data format: Array of objects, length:', apiData.length);
+    if (dataArray && dataArray.length > 0) {
+      console.log('Data source resolved: array with', dataArray.length, 'items');
+      console.log('First item keys:', Object.keys(dataArray[0]));
 
-      // Sample first item to see available keys
-      if (apiData.length > 0) {
-        const keys = Object.keys(apiData[0]);
-        console.log('First item keys:', keys);
-        console.log('First item sample:', JSON.stringify(apiData[0], null, 2));
-
-        // Find the actual key for x-axis (case-insensitive)
-        const actualXKey = findKeyIgnoreCase(apiData[0], xKey);
-        console.log(`Looking for "${xKey}", found actual key: "${actualXKey}"`);
-        console.log(`Value for "${actualXKey}":`, apiData[0][actualXKey]);
-      }
-
-      // Extract x values using case-insensitive key matching
-      xValues = apiData.map(item => getValueIgnoreCase(item, xKey));
+      xValues = dataArray.map(item => getValueIgnoreCase(item, xKey));
       console.log('X values extracted:', xValues.length, 'items, first value:', xValues[0]);
 
-      // Pre-extract y values for each series using case-insensitive key matching
       yAxisArray.forEach((yMetadataUri) => {
         const yMetadataName = extractLocalName(yMetadataUri);
         const yKey = metadataToJsonKey(yMetadataName);
-        yValuesMap[yKey] = apiData.map(item => getValueIgnoreCase(item, yKey));
+        yValuesMap[yKey] = dataArray.map(item => getValueIgnoreCase(item, yKey));
         console.log(`Y-axis "${yKey}" first value:`, yValuesMap[yKey][0]);
       });
     } else {
-      // API returns object with arrays
-      console.log('Data format: Object with arrays');
-      xValues = apiData[xKey] || [];
-
-      // If the data is nested (e.g., in a 'data' property), try to find it
-      if (xValues.length === 0 && apiData.data) {
-        xValues = apiData.data[xKey] || [];
-      }
-
-      yAxisArray.forEach((yMetadataUri) => {
-        const yMetadataName = extractLocalName(yMetadataUri);
-        const yKey = metadataToJsonKey(yMetadataName);
-        yValuesMap[yKey] = apiData[yKey] || apiData.data?.[yKey] || [];
-      });
+      console.warn('Could not find a data array containing the expected x-axis key:', xKey);
     }
 
     console.log('X values count:', xValues.length);
@@ -296,52 +202,19 @@ export default function GraphComponent({
     return traces;
   };
 
-  const handleSubmit = async (values) => {
-    if (!endpointPath) {
-      setError('Could not determine API endpoint from BusinessModel');
-      return;
+  const handleSuccess = (data) => {
+    const traces = processDataForPlot(data);
+    const hasData = traces.some(t => t.x?.length > 0 || t.values?.length > 0);
+
+    if (hasData) {
+      setPlotData(traces);
+    } else {
+      setError(data.desc || data.detail || 'The API returned no plottable data.');
     }
+  };
 
-    setLoading(true);
-    setError(null);
-    setPlotData(null);
-
-    try {
-      // Build query params
-      const queryParams = new URLSearchParams();
-      Object.entries(values).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-          queryParams.append(key, value);
-        }
-      });
-
-      let url = `${API_BASE_URL}${endpointPath}`;
-      const queryString = queryParams.toString();
-      if (queryString) {
-        url = `${url}?${queryString}`;
-      }
-
-      console.log('Fetching data from:', url);
-
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Accept': 'application/json' },
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        const traces = processDataForPlot(data);
-        setPlotData(traces);
-      } else {
-        setError(data.detail || 'An error occurred while fetching data.');
-      }
-    } catch (err) {
-      console.error('API Error:', err);
-      setError('Could not connect to the API. Is the server running?');
-    } finally {
-      setLoading(false);
-    }
+  const handleError = (msg) => {
+    setError(msg);
   };
 
   // Generate axis labels
@@ -392,21 +265,6 @@ export default function GraphComponent({
     displaylogo: false,
   };
 
-  if (bmParams.length === 0) {
-    return (
-      <Card
-        title={<Title level={4} style={{ margin: 0 }}>{displayTitle}</Title>}
-        style={{ marginBottom: 16 }}
-      >
-        <Alert
-          type="warning"
-          message="No parameters found"
-          description={`Could not find parameters for BusinessModel: ${bmLocalName}`}
-        />
-      </Card>
-    );
-  }
-
   return (
     <Card
       title={<Title level={4} style={{ margin: 0 }}>{displayTitle}</Title>}
@@ -416,33 +274,14 @@ export default function GraphComponent({
         Graph Type: {graphType} | Endpoint: POST {endpointPath}
       </Text>
 
-      {/* Parameter input form */}
-      <Form
-        form={formInstance}
-        layout="inline"
-        onFinish={handleSubmit}
-        disabled={loading}
-        style={{ marginBottom: 16 }}
-      >
-        {bmParams.map((param, index) => (
-          <Form.Item
-            key={index}
-            name={param.label}
-            label={param.label}
-            rules={[{ required: true, message: `Enter ${param.label}` }]}
-          >
-            <InputNumber style={{ width: 150 }} placeholder={param.label} />
-          </Form.Item>
-        ))}
+      <ParameterForm
+        bm={bm}
+        parameters={parameters}
+        onSuccess={handleSuccess}
+        onError={handleError}
+        onLoadingChange={setLoading}
+      />
 
-        <Form.Item>
-          <Button type="primary" htmlType="submit" loading={loading}>
-            {loading ? 'Loading...' : 'Load Data'}
-          </Button>
-        </Form.Item>
-      </Form>
-
-      {/* Error display */}
       {error && (
         <Alert
           type="error"
@@ -454,7 +293,6 @@ export default function GraphComponent({
         />
       )}
 
-      {/* Loading spinner */}
       {loading && (
         <div style={{ textAlign: 'center', padding: 40 }}>
           <Spin size="large" />
@@ -462,7 +300,6 @@ export default function GraphComponent({
         </div>
       )}
 
-      {/* Plot display */}
       {plotData && !loading && (
         <div style={{ width: '100%', minHeight: 400 }}>
           <Plot
@@ -475,7 +312,6 @@ export default function GraphComponent({
         </div>
       )}
 
-      {/* Initial state - no data yet */}
       {!plotData && !loading && !error && (
         <div style={{
           textAlign: 'center',
@@ -485,7 +321,7 @@ export default function GraphComponent({
           border: '1px dashed #d9d9d9'
         }}>
           <Text type="secondary">
-            Enter the parameters above and click "Load Data" to display the graph.
+            Enter the parameters above and click &quot;Load Data&quot; to display the graph.
           </Text>
         </div>
       )}

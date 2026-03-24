@@ -1,0 +1,42 @@
+@base <http://www.cedri.com/SmartLEM-GetEC-View#> .
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+@prefix ui:  <http://www.cedri.com/OntologyToUI-UserInterface#> .
+@prefix bm:  <http://www.cedri.com/OntologyToAPI-BusinessModel#> .
+@prefix EC_Operations: <http://www.cedri.com/SmartLEM-EC-Operations#> .
+
+@prefix view: <http://www.cedri.com/SmartLEM-GetEC-View#> .
+
+<http://www.cedri.com/SmartLEM-GetEC-View> rdf:type owl:Ontology ;
+    owl:versionIRI <http://www.cedri.com/SmartLEM-GetEC-View/1.0.0> ;
+    owl:imports <http://www.cedri.com/OntologyToUI-UserInterface/1.0.0> ,
+                <http://www.cedri.com/OntologyToAPI-BusinessModel/1.0.0> ,
+                <http://www.cedri.com/SmartLEM-EC-Operations/1.0.0> ;
+    <http://purl.org/dc/terms/creator> "https://orcid.org/0000-0002-7620-0960" ;
+    <http://purl.org/dc/terms/description> "View to get all data from an Energy Community" ;
+    <http://purl.org/dc/terms/issued> "2026-02-17" ;
+    <http://purl.org/dc/terms/modified> "2026-02-17" .
+
+#################################################################
+#    Individuals
+#################################################################
+
+view:PageTitle rdf:type ui:Label ;
+    ui:hasType "title" ;
+    ui:hasText "Get Energy Community" ;
+    ui:hasLevel 1 ;
+    ui:order 1 .
+
+view:DescriptionParagraph rdf:type ui:Label ;
+    ui:hasType "paragraph" ;
+    ui:hasText "Use this form to retrieve all data from an Energy Community, including its members, assets, and billing information. Provide the Energy Community ID to load the details." ;
+    ui:order 2 .
+
+view:GetECForm rdf:type ui:Form ;
+    ui:hasTitle "Energy Community Lookup" ;
+    ui:hasBusinessModel EC_Operations:GetEnergyCommunity ;
+    ui:order 3 .

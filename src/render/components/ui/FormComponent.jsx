@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Card, Form, Input, InputNumber, Button, Typography, Alert, notification, Upload, DatePicker } from 'antd';
-import { CheckCircleOutlined, CloseCircleOutlined, UploadOutlined } from '@ant-design/icons';
+import { Card, Form, Input, InputNumber, Button, Typography, Alert, notification, Upload, DatePicker, Descriptions, Table as AntTable, Divider } from 'antd';
+import { CheckCircleOutlined, CloseCircleOutlined, UploadOutlined, ClearOutlined } from '@ant-design/icons';
+import { buildEndpointPath, findBmParams } from '../../../lib/utils.js';
+import ParameterForm from './ParameterForm.jsx';
 
 const { Title, Text } = Typography;
 
-// API base URL
-const API_BASE_URL = 'http://127.0.0.1:5000';
+// Fields treated as control metadata (shown in notification, not in results)
+const CONTROL_FIELDS = new Set(['status', 'desc']);
 
 // Map ontology parameter types to form field types
 function getFieldComponent(paramType, paramLabel) {
@@ -38,173 +40,253 @@ function getFieldComponent(paramType, paramLabel) {
   }
 }
 
-// Extract endpoint path from BusinessModel URI
-// Pattern: http://www.cedri.com/SmartLEM-EC-Operations#CreateEnergyCommunity
-// Becomes: /EC_Operations/CreateEnergyCommunity/run
-function buildEndpointPath(bmUri) {
-  if (!bmUri) return null;
+/**
+ * Build a hierarchical schema tree from the flat outputSchema list (recursive).
+ * Uses dot notation in field names (e.g., "MEMBERS.assets.asset_name")
+ * to create nested parent-child relationships at any depth.
+ *
+ * Returns an array of schema nodes, each with:
+ *   { field, type, children: [...] }
+ */
+function buildSchemaTree(schemaFields) {
+  if (!schemaFields || schemaFields.length === 0) return [];
 
-  // Extract the class and name from the URI
-  // URI format: http://www.cedri.com/SmartLEM-{Class}#{Name}
-  const parts = bmUri.split('#');
-  if (parts.length !== 2) return null;
+  const topLevel = [];
+  const childrenMap = {};
 
-  const basePart = parts[0]; // http://www.cedri.com/SmartLEM-EC-Operations
-  const name = parts[1];     // CreateEnergyCommunity
+  for (const item of schemaFields) {
+    const dotIndex = item.field.indexOf('.');
+    if (dotIndex === -1) {
+      topLevel.push({ ...item, children: [] });
+    } else {
+      const parent = item.field.substring(0, dotIndex);
+      const rest = item.field.substring(dotIndex + 1);
+      if (!childrenMap[parent]) childrenMap[parent] = [];
+      childrenMap[parent].push({ field: rest, type: item.type });
+    }
+  }
 
-  // Extract class from base (e.g., "EC-Operations" from "SmartLEM-EC-Operations")
-  const classMatch = basePart.match(/SmartLEM-(.+)$/);
-  if (!classMatch) return null;
+  // Recursively build children
+  for (const node of topLevel) {
+    if (childrenMap[node.field]) {
+      node.children = buildSchemaTree(childrenMap[node.field]);
+    }
+  }
 
-  // Convert "EC-Operations" to "EC_Operations"
-  const className = classMatch[1].replace(/-/g, '_');
-
-  return `/${className}/${name}/run`;
+  return topLevel;
 }
 
-export default function FormComponent({ form, title, bm, parameters }) {
-  const [formInstance] = Form.useForm();
-  const [loading, setLoading] = useState(false);
+/**
+ * Check if a schema node list has any complex children (object or object_list).
+ */
+function hasComplexChildren(children) {
+  return children.some(c => c.type === 'object' || c.type === 'object_list');
+}
+
+/**
+ * Recursively render a data node according to its schema.
+ * Handles any depth of nesting generically.
+ */
+function renderSchemaNode(field, data, depth = 0) {
+  const value = data[field.field];
+  if (value === undefined || value === null) return null;
+
+  const isSimple = field.type !== 'object' && field.type !== 'object_list';
+
+  // Simple field — rendered inline by the parent Descriptions
+  if (isSimple) return null;
+
+  // Object — render its children as Descriptions + recurse for nested complex
+  if (field.type === 'object' && field.children.length > 0) {
+    return (
+      <div key={field.field} style={{ marginBottom: 16, marginLeft: depth > 0 ? 16 : 0 }}>
+        <Text strong style={{ display: 'block', marginBottom: 8 }}>{field.field}</Text>
+        {renderDataBlock(value, field.children, depth + 1)}
+      </div>
+    );
+  }
+
+  // Object list
+  if (field.type === 'object_list' && Array.isArray(value) && value.length > 0) {
+    // Has complex children (nested objects) → render each item as a Card
+    if (hasComplexChildren(field.children)) {
+      return (
+        <div key={field.field} style={{ marginBottom: 16, marginLeft: depth > 0 ? 16 : 0 }}>
+          <Text strong style={{ display: 'block', marginBottom: 8 }}>{field.field}</Text>
+          {value.map((item, index) => (
+            <Card
+              key={index}
+              size="small"
+              title={`${field.field} #${index + 1}`}
+              style={{ marginBottom: 12 }}
+              type="inner"
+            >
+              {renderDataBlock(item, field.children, depth + 1)}
+            </Card>
+          ))}
+        </div>
+      );
+    }
+
+    // All simple children — use actual data keys from each item (not schema columns),
+    // so heterogeneous items (e.g. assets with different fields) render correctly.
+    const itemKeysList = value.map(item =>
+      Object.keys(item).filter(k => k !== 'key')
+    );
+    const firstKeys = itemKeysList[0] || [];
+    const isHomogeneous = itemKeysList.every(
+      keys => keys.length === firstKeys.length && keys.every(k => firstKeys.includes(k))
+    );
+
+    if (isHomogeneous) {
+      // All items share the same keys → single compact table
+      const columns = firstKeys.map(k => ({
+        title: k,
+        dataIndex: k,
+        key: k,
+        render: (val) => val !== undefined && val !== null ? String(val) : '-',
+      }));
+      return (
+        <div key={field.field} style={{ marginBottom: 16, marginLeft: depth > 0 ? 16 : 0 }}>
+          <Text strong style={{ display: 'block', marginBottom: 8 }}>{field.field}</Text>
+          <AntTable
+            dataSource={value.map((row, i) => ({ ...row, key: i }))}
+            columns={columns}
+            size="small"
+            pagination={value.length > 10 ? { pageSize: 10 } : false}
+            scroll={{ x: 'max-content' }}
+          />
+        </div>
+      );
+    }
+
+    // Heterogeneous items (different fields per item) → one table per item
+    return (
+      <div key={field.field} style={{ marginBottom: 16, marginLeft: depth > 0 ? 16 : 0 }}>
+        <Text strong style={{ display: 'block', marginBottom: 8 }}>{field.field}</Text>
+        {value.map((item, index) => {
+          const itemKeys = Object.keys(item).filter(k => k !== 'key');
+          const itemColumns = itemKeys.map(k => ({
+            title: k,
+            dataIndex: k,
+            key: k,
+            render: (val) => val !== undefined && val !== null ? String(val) : '-',
+          }));
+          const itemLabel = item.asset_name || item.name || `${field.field} #${index + 1}`;
+          return (
+            <div key={index} style={{ marginBottom: 12 }}>
+              <Text style={{ display: 'block', marginBottom: 4, fontStyle: 'italic' }}>
+                {itemLabel}
+              </Text>
+              <AntTable
+                dataSource={[{ ...item, key: 0 }]}
+                columns={itemColumns}
+                size="small"
+                pagination={false}
+                scroll={{ x: 'max-content' }}
+              />
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return null;
+}
+
+/**
+ * Render a data block: simple fields as Descriptions, then complex fields recursively.
+ */
+function renderDataBlock(data, schemaNodes, depth = 0) {
+  if (!data || !schemaNodes || schemaNodes.length === 0) return null;
+
+  const simpleFields = schemaNodes.filter(
+    f => f.type !== 'object' && f.type !== 'object_list'
+  );
+  const complexFields = schemaNodes.filter(
+    f => f.type === 'object' || f.type === 'object_list'
+  );
+
+  return (
+    <>
+      {simpleFields.length > 0 && (
+        <Descriptions bordered size="small" column={1} style={{ marginBottom: complexFields.length > 0 ? 16 : 0 }}>
+          {simpleFields.map(field => {
+            const value = data[field.field];
+            if (value === undefined || value === null) return null;
+            return (
+              <Descriptions.Item key={field.field} label={field.field}>
+                {String(value)}
+              </Descriptions.Item>
+            );
+          })}
+        </Descriptions>
+      )}
+      {complexFields.map(field => renderSchemaNode(field, data, depth))}
+    </>
+  );
+}
+
+/**
+ * Top-level response display. Filters out control fields, then delegates
+ * to renderDataBlock for recursive rendering.
+ */
+function ResponseDisplay({ data, schemaTree }) {
+  if (!data || !schemaTree || schemaTree.length === 0) return null;
+
+  const displayFields = schemaTree.filter(f => !CONTROL_FIELDS.has(f.field));
+  if (displayFields.length === 0) return null;
+
+  return (
+    <div style={{ marginTop: 16 }}>
+      <Divider orientation="left">Result</Divider>
+      {renderDataBlock(data, displayFields, 0)}
+    </div>
+  );
+}
+
+export default function FormComponent({ form, title, bm, parameters, outputSchema }) {
+  const [responseData, setResponseData] = useState(null);
 
   const formName = form?.split('#')[1] || form?.split('/').pop() || 'Form';
   const displayTitle = title || formName;
-
-  // Extract BusinessModel name - try multiple formats to match parameters key
   const bmLocalName = bm?.split('#')[1] || bm?.split('/').pop() || '';
+  const bmParams = findBmParams(parameters, bmLocalName);
+  const endpointPath = buildEndpointPath(bm);
 
-  // Try to find parameters with different key formats
-  // Parameters might be indexed as "CreateEnergyCommunity" or "EC_Operations/CreateEnergyCommunity"
-  const findParams = () => {
-    if (!parameters || !bmLocalName) return [];
-
-    // Direct match
-    if (parameters[bmLocalName]) return parameters[bmLocalName];
-
-    // Try with prefix (EC_Operations/Name format)
-    for (const key of Object.keys(parameters)) {
-      if (key.endsWith(`/${bmLocalName}`) || key === bmLocalName) {
-        return parameters[key];
-      }
+  // Find output schema for this BusinessModel
+  const findOutputSchema = () => {
+    if (!outputSchema || !bmLocalName) return [];
+    if (outputSchema[bmLocalName]) return outputSchema[bmLocalName];
+    for (const key of Object.keys(outputSchema)) {
+      if (key.endsWith(`/${bmLocalName}`) || key === bmLocalName) return outputSchema[key];
     }
-
     return [];
   };
 
-  const bmParams = findParams();
-  const bmName = bmLocalName;
+  const schemaTree = buildSchemaTree(findOutputSchema());
 
-  // Build endpoint path
-  const endpointPath = buildEndpointPath(bm);
+  const handleSuccess = (data) => {
+    const desc = data.desc || data.description || 'Operation completed successfully.';
+    notification.success({
+      message: 'Success',
+      description: desc,
+      duration: 5,
+      placement: 'topRight',
+      icon: <CheckCircleOutlined style={{ color: '#52c41a' }} />,
+    });
+    setResponseData(data);
+  };
 
-  const handleSubmit = async (values) => {
-    if (!endpointPath) {
-      notification.error({
-        message: 'Error',
-        description: 'Could not determine API endpoint from BusinessModel',
-        duration: 5,
-        placement: 'topRight',
-      });
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      // Build a map of param labels to their types
-      const paramTypeMap = {};
-      bmParams.forEach(p => {
-        paramTypeMap[p.label] = p.type?.toLowerCase() || 'str';
-      });
-
-      // Separate file params from query params
-      const queryParams = new URLSearchParams();
-      const formData = new FormData();
-      let hasFiles = false;
-
-      Object.entries(values).forEach(([key, value]) => {
-        if (value === undefined || value === null || value === '') return;
-
-        const paramType = paramTypeMap[key];
-        const isFileType = paramType === 'uploadfile' || paramType === 'file';
-
-        if (isFileType) {
-          // File params go to FormData body
-          hasFiles = true;
-          if (Array.isArray(value) && value[0]?.originFileObj) {
-            formData.append(key, value[0].originFileObj);
-          } else if (value?.fileList?.[0]?.originFileObj) {
-            formData.append(key, value.fileList[0].originFileObj);
-          } else if (value instanceof File) {
-            formData.append(key, value);
-          }
-        } else {
-          // Non-file params go to query string
-          if (value?._d) {
-            // Handle DatePicker moment/dayjs object
-            queryParams.append(key, value.format('YYYY-MM-DD'));
-          } else {
-            queryParams.append(key, value);
-          }
-        }
-      });
-
-      // Build URL with query params
-      let url = `${API_BASE_URL}${endpointPath}`;
-      const queryString = queryParams.toString();
-      if (queryString) {
-        url = `${url}?${queryString}`;
-      }
-
-      let fetchOptions = {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-        },
-      };
-
-      // Add FormData body only if there are files
-      if (hasFiles) {
-        fetchOptions.body = formData;
-        // Don't set Content-Type header - browser will set it with boundary
-      }
-
-      console.log('Submitting to:', url, hasFiles ? '(with FormData body)' : '(no body)');
-
-      const response = await fetch(url, fetchOptions);
-
-      const data = await response.json();
-
-      if (response.ok) {
-        notification.success({
-          message: 'Success',
-          description: `Operation completed successfully.`,
-          duration: 5,
-          placement: 'topRight',
-          icon: <CheckCircleOutlined style={{ color: '#52c41a' }} />,
-        });
-        // Reset form after successful submission
-        formInstance.resetFields();
-      } else {
-        notification.error({
-          message: 'Request Failed',
-          description: data.detail || 'An error occurred while processing your request.',
-          duration: 5,
-          placement: 'topRight',
-          icon: <CloseCircleOutlined style={{ color: '#ff4d4f' }} />,
-        });
-      }
-    } catch (err) {
-      console.error('API Error:', err);
-      notification.error({
-        message: 'Network Error',
-        description: 'Could not connect to the API. Is the server running?',
-        duration: 5,
-        placement: 'topRight',
-        icon: <CloseCircleOutlined style={{ color: '#ff4d4f' }} />,
-      });
-    } finally {
-      setLoading(false);
-    }
+  const handleError = (msg) => {
+    notification.error({
+      message: 'Error',
+      description: msg,
+      duration: 5,
+      placement: 'topRight',
+      icon: <CloseCircleOutlined style={{ color: '#ff4d4f' }} />,
+    });
   };
 
   if (bmParams.length === 0) {
@@ -216,7 +298,7 @@ export default function FormComponent({ form, title, bm, parameters }) {
         <Alert
           type="warning"
           message="No parameters found"
-          description={`Could not find parameters for BusinessModel: ${bmName}`}
+          description={`Could not find parameters for BusinessModel: ${bmLocalName}`}
         />
       </Card>
     );
@@ -231,36 +313,27 @@ export default function FormComponent({ form, title, bm, parameters }) {
         Endpoint: POST {endpointPath}
       </Text>
 
-      <Form
-        form={formInstance}
-        layout="vertical"
-        onFinish={handleSubmit}
-        disabled={loading}
-      >
-        {bmParams.map((param, index) => {
-          const paramType = param.type?.toLowerCase();
-          const isFileField = paramType === 'uploadfile' || paramType === 'file';
+      <ParameterForm
+        bm={bm}
+        parameters={parameters}
+        onSuccess={handleSuccess}
+        onError={handleError}
+        fieldComponent={getFieldComponent}
+        resetOnSuccess={true}
+      />
 
-          return (
-            <Form.Item
-              key={index}
-              name={param.label}
-              label={param.label}
-              rules={[{ required: true, message: `Please ${isFileField ? 'select' : 'enter'} ${param.label}` }]}
-              valuePropName={isFileField ? 'fileList' : 'value'}
-              getValueFromEvent={isFileField ? (e) => (Array.isArray(e) ? e : e?.fileList) : undefined}
-            >
-              {getFieldComponent(param.type, param.label)}
-            </Form.Item>
-          );
-        })}
-
-        <Form.Item>
-          <Button type="primary" htmlType="submit" loading={loading} block>
-            {loading ? 'Submitting...' : 'Submit'}
+      {responseData && (
+        <>
+          <ResponseDisplay data={responseData} schemaTree={schemaTree} />
+          <Button
+            icon={<ClearOutlined />}
+            onClick={() => setResponseData(null)}
+            style={{ marginTop: 8 }}
+          >
+            Clear Results
           </Button>
-        </Form.Item>
-      </Form>
+        </>
+      )}
     </Card>
   );
 }

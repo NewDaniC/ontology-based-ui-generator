@@ -1,0 +1,51 @@
+@base <http://www.cedri.com/SmartLEM-GetLastECConsProdBalance-View#> .
+
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+@prefix ui: <http://www.cedri.com/OntologyToUI-UserInterface#> .
+@prefix EC_Operations: <http://www.cedri.com/SmartLEM-EC-Operations#> .
+
+@prefix view: <http://www.cedri.com/SmartLEM-GetLastECConsProdBalance-View#> .
+
+<http://www.cedri.com/SmartLEM-GetLastECConsProdBalance-View> rdf:type owl:Ontology ;
+    owl:versionIRI <http://www.cedri.com/SmartLEM-GetLastECConsProdBalance-View/1.0.0> ;
+    owl:imports <http://www.cedri.com/OntologyToUI-UserInterface/1.0.0> ,
+                <http://www.cedri.com/SmartLEM-EC-Operations/1.0.0> ;
+    <http://purl.org/dc/terms/description> "View ontology for displaying the last Energy Community consumption, production and net balance." ;
+    <http://purl.org/dc/terms/issued> "2026-02-17" .
+
+#################################################################
+#    UI Elements
+#################################################################
+
+# Page Title
+view:PageTitle rdf:type ui:Label ;
+    ui:hasType "title" ;
+    ui:hasText "Energy Community Consumption & Production Balance" ;
+    ui:hasLevel 1 ;
+    ui:order 1 .
+
+# Description paragraph
+view:Description rdf:type ui:Label ;
+    ui:hasType "paragraph" ;
+    ui:hasText "This view displays the consumption, generation and net balance from the last simulation of an Energy Community. Enter the Energy Community ID and click 'Load Data' to visualize the results." ;
+    ui:order 2 .
+
+# Consumption, Generation and Net Balance Line Plot
+view:ConsProdBalancePlot rdf:type ui:LinePlot ;
+    ui:hasTitle "Community Consumption, Generation & Net Balance" ;
+    ui:hasBusinessModel EC_Operations:GetLastEnergyCommunityConsProdBalance ;
+    ui:hasIndependentMetadata EC_Operations:community_consumption_generation.Timestamp ;
+    ui:hasDependentMetadata EC_Operations:community_consumption_generation.consumption ,
+                            EC_Operations:community_consumption_generation.generation ,
+                            EC_Operations:community_consumption_generation.net_balance ;
+    ui:hasSeriesAlias "community_consumption_generation.consumption=Consumption (kWh)" ,
+                      "community_consumption_generation.generation=Generation (kWh)" ,
+                      "community_consumption_generation.net_balance=Net Balance (kWh)" ;
+    ui:hasXAxisLabel "Timestamp" ;
+    ui:hasYAxisLabel "Energy (kWh)" ;
+    ui:hasLegendPosition "bottom" ;
+    ui:order 3 .

@@ -1,10 +1,6 @@
 {
   "views": [
     {
-      "name": "UI Components Showcase",
-      "filename": "SmartLEM-ComponentShowcase_View.ttl"
-    },
-    {
       "name": "Create Energy Community",
       "filename": "SmartLEM-CreateEC_View.ttl"
     },
@@ -17,8 +13,32 @@
       "filename": "SmartLEM-AddAsset_View.ttl"
     },
     {
+      "name": "Get Member",
+      "filename": "SmartLEM-GetMember_View.ttl"
+    },
+    {
+      "name": "Get Energy Community",
+      "filename": "SmartLEM-GetEC_View.ttl"
+    },
+    {
       "name": "Simulate Energy Community",
       "filename": "SmartLEM-SimulateEC_View.ttl"
+    },
+    {
+      "name": "EC Consumption & Production Balance",
+      "filename": "SmartLEM-GetLastECConsProdBalance_View.ttl"
+    },
+    {
+      "name": "EC Market Balance",
+      "filename": "SmartLEM-GetLastECMarketBalance_View.ttl"
+    },
+    {
+      "name": "Member Cons & Prod Balance",
+      "filename": "SmartLEM-GetMemberConsProdBalance_View.ttl"
+    },
+    {
+      "name": "Member Asset Operation",
+      "filename": "SmartLEM-GetMemberAssetOperation_View.ttl"
     },
     {
       "name": "Weather Graph",
