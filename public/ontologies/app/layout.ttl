@@ -1,0 +1,26 @@
+@base <http://www.cedri.com/App-Layout#> .
+
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix layout: <http://www.cedri.com/App-Layout#> .
+
+layout:App_Header rdf:type layout:Header ;
+    layout:hasTitle "Ontology UI Generator" ;
+    layout:hasHeight 64 ;
+    layout:isFixed true .
+
+layout:App_Sidebar rdf:type layout:Sidebar ;
+    layout:hasWidth 260 .
+
+layout:App_Footer rdf:type layout:Footer ;
+    layout:hasText "Ontology-Based UI Generator" ;
+    layout:hasHeight 50 ;
+    layout:isFixed true .
+
+layout:App_ContentArea rdf:type layout:ContentArea ;
+    layout:hasPadding 24 .
+
+layout:App_Layout rdf:type layout:Layout ;
+    layout:hasApiBaseUrl "http://127.0.0.1:5000" ;
+    layout:hasBusinessModelOntology "/ontologies/SmartLEM_API/BusinessModels/SmartLEM-ECModels.ttl" ;
+    layout:hasBusinessModelOntology "/ontologies/SmartLEM_API/BusinessModels/SmartLEM-SimulationModels.ttl" .

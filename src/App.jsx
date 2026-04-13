@@ -12,37 +12,29 @@ import MainLayout from './render/components/layout/MainLayout.jsx';
 const { Paragraph } = Typography;
 
 function App() {
-  // Layout state
   const [layoutConfig, setLayoutConfig] = useState(null);
   const [views, setViews] = useState([]);
   const [selectedView, setSelectedView] = useState(null);
-  
-  // View content state
+
   const [uiElements, setUiElements] = useState(null);
   const [apiEndpoints, setApiEndpoints] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Load layout and discover views on mount
   useEffect(() => {
     async function initializeLayout() {
       try {
         setLoading(true);
         setError(null);
 
-        // Load layout configuration from ontology
-        console.log('Loading layout configuration...');
         const config = await loadLayoutOntology();
         setLayoutConfig(config);
         console.log('Layout config loaded:', config);
 
-        // Discover available views
-        console.log('Discovering available views...');
         const discoveredViews = await discoverViews();
         setViews(discoveredViews);
         console.log('Views discovered:', discoveredViews);
 
-        // Select first view by default if available
         if (discoveredViews.length > 0) {
           setSelectedView(discoveredViews[0].path);
         }
@@ -58,9 +50,8 @@ function App() {
     initializeLayout();
   }, []);
 
-  // Load view content when selected view changes
   useEffect(() => {
-    if (!selectedView) return;
+    if (!selectedView || !layoutConfig) return;
 
     async function loadViewContent() {
       try {
@@ -70,19 +61,16 @@ function App() {
         const store = rdflib.graph();
         const prefixes = {};
 
-        // Load business ontologies (EC Models)
-        const ecModelsUrl = '/ontologies/SmartLEM_API/BusinessModels/SmartLEM-ECModels.ttl';
-        console.log('Loading business ontology:', ecModelsUrl);
-        
-        const p1 = await serializeOntologies(store, ecModelsUrl);
-        Object.assign(prefixes, p1);
+        for (const ontologyPath of layoutConfig.businessModelOntologies) {
+          console.log('Loading business ontology:', ontologyPath);
+          const p = await serializeOntologies(store, ontologyPath);
+          Object.assign(prefixes, p);
+        }
 
-        // Generate API endpoints
         const endpoints = await findEndpoints(store, prefixes);
         console.log('Endpoints found:', endpoints);
-        setApiEndpoints(endpoints);
+        setApiEndpoints({ ...endpoints, apiBaseUrl: layoutConfig.apiBaseUrl });
 
-        // Load and process the selected view
         console.log('Loading view:', selectedView);
         const elements = await renderUI(selectedView);
         console.log('UI elements found:', elements);
@@ -97,28 +85,26 @@ function App() {
     }
 
     loadViewContent();
-  }, [selectedView]);
+  }, [selectedView, layoutConfig]);
 
-  // Handle view selection from sidebar
   const handleViewSelect = useCallback((viewPath) => {
     console.log('View selected:', viewPath);
     setSelectedView(viewPath);
   }, []);
 
-  // Show loading state while initializing layout
   if (!layoutConfig) {
     return (
       <ConfigProvider locale={enUS}>
-        <div style={{ 
-          display: 'flex', 
-          justifyContent: 'center', 
-          alignItems: 'center', 
+        <div style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
           height: '100vh',
           background: '#f0f2f5'
         }}>
           <div style={{ textAlign: 'center' }}>
             <Spin size="large" />
-            <Paragraph style={{ marginTop: 16 }}>Loading SmartLEM...</Paragraph>
+            <Paragraph style={{ marginTop: 16 }}>Loading...</Paragraph>
           </div>
         </div>
       </ConfigProvider>
@@ -142,8 +128,8 @@ function App() {
             style={{ margin: 24 }}
           />
         ) : (
-          <UIRenderer 
-            uiElements={uiElements} 
+          <UIRenderer
+            uiElements={uiElements}
             apiEndpoints={apiEndpoints}
             loading={loading}
             error={null}

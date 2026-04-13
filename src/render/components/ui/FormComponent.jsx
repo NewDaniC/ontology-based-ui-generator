@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, Form, Input, InputNumber, Button, Typography, Alert, notification, Upload, DatePicker, Descriptions, Table as AntTable, Divider } from 'antd';
 import { CheckCircleOutlined, CloseCircleOutlined, UploadOutlined, ClearOutlined } from '@ant-design/icons';
-import { buildEndpointPath, findBmParams } from '../../../lib/utils.js';
+import { findBmParams, findEndpointPath } from '../../../lib/utils.js';
 import ParameterForm from './ParameterForm.jsx';
 
 const { Title, Text } = Typography;
@@ -246,14 +246,14 @@ function ResponseDisplay({ data, schemaTree }) {
   );
 }
 
-export default function FormComponent({ form, title, bm, parameters, outputSchema }) {
+export default function FormComponent({ form, title, bm, parameters, outputSchema, endpointPaths, apiBaseUrl }) {
   const [responseData, setResponseData] = useState(null);
 
   const formName = form?.split('#')[1] || form?.split('/').pop() || 'Form';
   const displayTitle = title || formName;
   const bmLocalName = bm?.split('#')[1] || bm?.split('/').pop() || '';
   const bmParams = findBmParams(parameters, bmLocalName);
-  const endpointPath = buildEndpointPath(bm);
+  const endpointPath = findEndpointPath(endpointPaths, bmLocalName);
 
   // Find output schema for this BusinessModel
   const findOutputSchema = () => {
@@ -315,6 +315,8 @@ export default function FormComponent({ form, title, bm, parameters, outputSchem
 
       <ParameterForm
         bm={bm}
+        endpointPath={endpointPath}
+        apiBaseUrl={apiBaseUrl}
         parameters={parameters}
         onSuccess={handleSuccess}
         onError={handleError}

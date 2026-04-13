@@ -1,0 +1,52 @@
+{
+  "views": [
+    {
+      "name": "Create Energy Community",
+      "file": "/ontologies/SmartLEM_UI/SmartLEM-CreateEC_View.ttl"
+    },
+    {
+      "name": "Add Member",
+      "file": "/ontologies/SmartLEM_UI/SmartLEM-AddMember_View.ttl"
+    },
+    {
+      "name": "Add Asset",
+      "file": "/ontologies/SmartLEM_UI/SmartLEM-AddAsset_View.ttl"
+    },
+    {
+      "name": "Get Member",
+      "file": "/ontologies/SmartLEM_UI/SmartLEM-GetMember_View.ttl"
+    },
+    {
+      "name": "Get Energy Community",
+      "file": "/ontologies/SmartLEM_UI/SmartLEM-GetEC_View.ttl"
+    },
+    {
+      "name": "Simulate Energy Community",
+      "file": "/ontologies/SmartLEM_UI/SmartLEM-SimulateEC_View.ttl"
+    },
+    {
+      "name": "EC Cons & Prod Balance",
+      "file": "/ontologies/SmartLEM_UI/SmartLEM-GetLastECConsProdBalance_View.ttl"
+    },
+    {
+      "name": "EC Market Balance",
+      "file": "/ontologies/SmartLEM_UI/SmartLEM-GetLastECMarketBalance_View.ttl"
+    },
+    {
+      "name": "Member Cons & Prod Balance",
+      "file": "/ontologies/SmartLEM_UI/SmartLEM-GetMemberConsProdBalance_View.ttl"
+    },
+    {
+      "name": "Member Asset Operation",
+      "file": "/ontologies/SmartLEM_UI/SmartLEM-GetMemberAssetOperation_View.ttl"
+    },
+    {
+      "name": "Weather Graph",
+      "file": "/ontologies/SmartLEM_UI/SmartLEM-WeatherGraph_View.ttl"
+    },
+    {
+      "name": "UAB Live Client Data",
+      "file": "/ontologies/UAB/UAB-Dashboard_View.ttl"
+    }
+  ]
+}

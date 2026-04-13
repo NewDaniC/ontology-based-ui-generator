@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, Typography, Alert, Spin } from 'antd';
 import Plot from 'react-plotly.js';
-import { extractLocalName, metadataToJsonKey, findKeyIgnoreCase, buildEndpointPath } from '../../../lib/utils.js';
+import { extractLocalName, metadataToJsonKey, findKeyIgnoreCase, findEndpointPath } from '../../../lib/utils.js';
 import ParameterForm from './ParameterForm.jsx';
 
 const { Title, Text } = Typography;
@@ -96,6 +96,8 @@ export default function GraphComponent({
   yAxisLabel,
   legendPosition = 'bottom',
   parameters,
+  endpointPaths,
+  apiBaseUrl,
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -103,7 +105,8 @@ export default function GraphComponent({
 
   const graphName = graph?.split('#')[1] || graph?.split('/').pop() || 'Graph';
   const displayTitle = title || graphName;
-  const endpointPath = buildEndpointPath(bm);
+  const bmLocalName = bm?.split('#')[1] || bm?.split('/').pop() || '';
+  const endpointPath = findEndpointPath(endpointPaths, bmLocalName);
   const seriesAliasMap = parseSeriesAliases(seriesAliases);
 
   // Process API response data into Plotly format
@@ -276,6 +279,8 @@ export default function GraphComponent({
 
       <ParameterForm
         bm={bm}
+        endpointPath={endpointPath}
+        apiBaseUrl={apiBaseUrl}
         parameters={parameters}
         onSuccess={handleSuccess}
         onError={handleError}

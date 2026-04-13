@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Card, Typography, Alert, Spin, Table } from 'antd';
-import { extractLocalName, metadataToJsonKey, findKeyIgnoreCase } from '../../../lib/utils.js';
+import { extractLocalName, metadataToJsonKey, findKeyIgnoreCase, findEndpointPath } from '../../../lib/utils.js';
 import ParameterForm from './ParameterForm.jsx';
 
 const { Title, Text } = Typography;
@@ -17,13 +17,15 @@ function generateColumnLabel(metadataName) {
     .trim();
 }
 
-export default function TableComponent({ table, title, bm, parameters, columns = [] }) {
+export default function TableComponent({ table, title, bm, parameters, endpointPaths, apiBaseUrl, columns = [] }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [tableData, setTableData] = useState(null);
 
   const tableName = table?.split('#')[1] || table?.split('/').pop() || 'Table';
   const displayTitle = title || tableName;
+  const bmLocalName = bm?.split('#')[1] || bm?.split('/').pop() || '';
+  const endpointPath = findEndpointPath(endpointPaths, bmLocalName);
 
   const antColumns = columns.map((colUri, index) => {
     const localName = extractLocalName(colUri);
@@ -78,6 +80,8 @@ export default function TableComponent({ table, title, bm, parameters, columns =
     >
       <ParameterForm
         bm={bm}
+        endpointPath={endpointPath}
+        apiBaseUrl={apiBaseUrl}
         parameters={parameters}
         onSuccess={handleSuccess}
         onError={handleError}

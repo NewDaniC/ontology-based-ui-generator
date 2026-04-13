@@ -59,6 +59,14 @@ export async function findEndpoints(store, existingPrefixes = {}) {
     .filter(row => row.bm)
     .map(row => uriToEndpointPath(row.bm, allPrefixes));
 
+  // Build endpoint path map: { "PrefixName/LocalName": "/PrefixName/LocalName/run" }
+  const endpointPaths = {};
+  bmRows.forEach(row => {
+    if (!row.bm) return;
+    const key = uriToEndpointPath(row.bm, allPrefixes);
+    endpointPaths[key] = `/${key}/run`;
+  });
+
   // 3. Parameters
   const bmParamRows = await runSelectQuery(
     store,
@@ -103,6 +111,7 @@ export async function findEndpoints(store, existingPrefixes = {}) {
     metadata,
     businessModels,
     parameters,
-    outputSchema
+    outputSchema,
+    endpointPaths,
   };
 }
