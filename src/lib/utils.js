@@ -80,16 +80,16 @@ export function findKeyIgnoreCase(obj, searchKey) {
   return Object.keys(obj).find(k => k.toLowerCase() === lower) || null;
 }
 
-// Extract endpoint path from BusinessModel URI
-// e.g., "http://www.cedri.com/SmartLEM-EC-Operations#CreateEnergyCommunity" -> "/EC_Operations/CreateEnergyCommunity/run"
-export function buildEndpointPath(bmUri) {
-  if (!bmUri) return null;
-  const parts = bmUri.split('#');
-  if (parts.length !== 2) return null;
-  const classMatch = parts[0].match(/SmartLEM-(.+)$/);
-  if (!classMatch) return null;
-  const className = classMatch[1].replace(/-/g, '_');
-  return `/${className}/${parts[1]}/run`;
+// Find the pre-computed endpoint path for a BusinessModel by its local name.
+// endpointPaths is keyed by "PrefixName/LocalName" (from findEndpoints).
+// bmLocalName is typically just the fragment after "#".
+export function findEndpointPath(endpointPaths, bmLocalName) {
+  if (!endpointPaths || !bmLocalName) return null;
+  if (endpointPaths[bmLocalName]) return endpointPaths[bmLocalName];
+  for (const key of Object.keys(endpointPaths)) {
+    if (key.endsWith(`/${bmLocalName}`) || key === bmLocalName) return endpointPaths[key];
+  }
+  return null;
 }
 
 // Find parameters for a given BusinessModel local name in the parameters index

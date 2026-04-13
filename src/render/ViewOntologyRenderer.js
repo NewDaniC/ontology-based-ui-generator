@@ -38,6 +38,15 @@ const ELEMENT_TYPES = {
       metadata: UI('hasMetadata'),
     },
   },
+  LiveTable: {
+    type: UI('LiveTable'),
+    properties: {
+      title:       UI('hasTitle'),
+      wsUrl:       UI('hasWebSocketUrl'),
+      eventName:   UI('hasEventName'),
+      topicFilter: UI('hasTopicFilter'),
+    },
+  },
 };
 
 // Graph subtypes - all share same properties but have different visualization types

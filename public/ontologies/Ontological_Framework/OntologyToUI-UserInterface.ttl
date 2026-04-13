@@ -62,6 +62,10 @@
 ###  http://www.cedri.com/SmartLEM-UserInterface#Page
 :Page rdf:type owl:Class .
 
+###  http://www.cedri.com/SmartLEM-UserInterface#LiveTable
+:LiveTable rdf:type owl:Class ;
+           rdfs:comment "A live table that connects to a WebSocket/Socket.IO source and displays real-time streaming data without requiring a form submission." .
+
 
 #################################################################
 #    Object Properties
@@ -153,8 +157,30 @@
                    owl:FunctionalProperty ;
           rdfs:domain :Graph ,
                       :Form ,
-                      :Table ;
+                      :Table ,
+                      :LiveTable ;
           rdfs:range xsd:string .
+
+###  http://www.cedri.com/SmartLEM-UserInterface#hasWebSocketUrl
+:hasWebSocketUrl rdf:type owl:DatatypeProperty ,
+                          owl:FunctionalProperty ;
+                 rdfs:domain :LiveTable ;
+                 rdfs:range xsd:string ;
+                 rdfs:comment "The Socket.IO server URL (e.g., 'http://127.0.0.1:5001')." .
+
+###  http://www.cedri.com/SmartLEM-UserInterface#hasEventName
+:hasEventName rdf:type owl:DatatypeProperty ,
+                       owl:FunctionalProperty ;
+              rdfs:domain :LiveTable ;
+              rdfs:range xsd:string ;
+              rdfs:comment "The Socket.IO event name to subscribe to (e.g., 'new_message')." .
+
+###  http://www.cedri.com/SmartLEM-UserInterface#hasTopicFilter
+:hasTopicFilter rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain :LiveTable ;
+                rdfs:range xsd:string ;
+                rdfs:comment "MQTT-style topic filter to select which messages to display (e.g., 'clients/+/data'). Supports + (single level) wildcard." .
 
 ###  http://www.cedri.com/SmartLEM-UserInterface#hasColumnMetadata
 :hasColumnMetadata rdf:type owl:ObjectProperty ;

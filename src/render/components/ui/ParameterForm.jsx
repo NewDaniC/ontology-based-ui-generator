@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Form, InputNumber, Button } from 'antd';
-import { buildEndpointPath, findBmParams } from '../../../lib/utils.js';
-
-const API_BASE_URL = 'http://127.0.0.1:5000';
+import { findBmParams } from '../../../lib/utils.js';
 
 /**
  * Generic parameter form that reads params from a BusinessModel, renders
@@ -19,6 +17,8 @@ const API_BASE_URL = 'http://127.0.0.1:5000';
  */
 export default function ParameterForm({
   bm,
+  endpointPath,
+  apiBaseUrl,
   parameters,
   onSuccess,
   onError,
@@ -31,7 +31,6 @@ export default function ParameterForm({
 
   const bmLocalName = bm?.split('#')[1] || bm?.split('/').pop() || '';
   const bmParams = findBmParams(parameters, bmLocalName);
-  const endpointPath = buildEndpointPath(bm);
 
   const setLoadingState = (val) => {
     setLoading(val);
@@ -81,7 +80,8 @@ export default function ParameterForm({
         }
       });
 
-      let url = `${API_BASE_URL}${endpointPath}`;
+      const baseUrl = apiBaseUrl || 'http://127.0.0.1:5000';
+      let url = `${baseUrl}${endpointPath}`;
       const qs = queryParams.toString();
       if (qs) url = `${url}?${qs}`;
 

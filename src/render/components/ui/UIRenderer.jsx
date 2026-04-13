@@ -3,6 +3,7 @@ import LabelComponent from './LabelComponent';
 import TableComponent from './TableComponent';
 import FormComponent from './FormComponent';
 import GraphComponent from './GraphComponent';
+import LiveTableComponent from './LiveTableComponent';
 
 const { Paragraph } = Typography;
 
@@ -24,6 +25,8 @@ const COMPONENT_MAP = {
       bm={element.bm}
       columns={element.columnMetadata || []}
       parameters={apiEndpoints?.parameters}
+      endpointPaths={apiEndpoints?.endpointPaths}
+      apiBaseUrl={apiEndpoints?.apiBaseUrl}
     />
   ),
   Form: ({ element, apiEndpoints }) => (
@@ -34,6 +37,8 @@ const COMPONENT_MAP = {
       bm={element.bm}
       parameters={apiEndpoints?.parameters}
       outputSchema={apiEndpoints?.outputSchema}
+      endpointPaths={apiEndpoints?.endpointPaths}
+      apiBaseUrl={apiEndpoints?.apiBaseUrl}
     />
   ),
   Graph: ({ element, apiEndpoints }) => (
@@ -50,6 +55,16 @@ const COMPONENT_MAP = {
       yAxisLabel={element.yAxisLabel}
       legendPosition={element.legendPosition}
       parameters={apiEndpoints?.parameters}
+      endpointPaths={apiEndpoints?.endpointPaths}
+      apiBaseUrl={apiEndpoints?.apiBaseUrl}
+    />
+  ),
+  LiveTable: ({ element }) => (
+    <LiveTableComponent
+      key={element.element}
+      title={element.title}
+      wsUrl={element.wsUrl}
+      topicFilter={element.topicFilter}
     />
   ),
   // Add new element types here following the pattern:
